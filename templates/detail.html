@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ detail.sub_kegiatan }}
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- Header -->
+
+    <div class="mb-4">
+
+        <a
+            href="{{ url_for('dashboard.index') }}"
+            class="btn btn-outline-secondary mb-4"
+        >
+            <i class="bi bi-arrow-left"></i>
+
+            Kembali
+
+        </a>
+
+        <h2 class="fw-bold mb-1">
+
+            {{ detail.header.sub_kegiatan }}
+
+        </h2>
+
+        <div class="text-muted">
+
+            {{ detail.header.bidang }}
+
+        </div>
+
+        <small class="text-secondary">
+
+            Kode :
+            {{ detail.header.kode }}
+
+        </small>
+
+    </div>
+
+    <!-- Progress Anggaran -->
+
+    {% from "components/cards.html" import section %}
+
+    {% call section("Penyerapan Anggaran") %}
+
+        <div
+            id="anggaranChart"
+            data-chart='{{ detail.anggaran.chart|tojson }}'
+            style="min-height: 380px;">
+        </div>
+
+    {% endcall %}
+
+    <!-- Progress Kinerja -->
+
+    {% from "components/cards.html" import section %}
+
+    {% call section("Capaian Kinerja") %}
+
+    <div
+        id="kinerjaGauge"
+        class="mb-4"
+        data-chart='{{ detail.kinerja|tojson }}'>
+    </div>
+
+    <hr class="my-4">
+
+    <div class="px-3 pb-2">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+
+            <div class="text-muted">
+                🎯 Target
+            </div>
+
+            <div class="fw-semibold fs-5">
+                {{ detail.kinerja.target.display }}
+                {{ detail.kinerja.satuan }}
+            </div>
+
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center">
+
+            <div class="text-muted">
+                ✅ Realisasi
+            </div>
+
+            <div class="fw-semibold fs-5">
+                {{ detail.kinerja.realisasi.display }}
+                {{ detail.kinerja.satuan }}
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endcall %}
+
+    <!-- Evaluasi -->
+
+    {% if detail.evaluasi %}
+
+    {% call section("Evaluasi") %}
+
+    <div class="px-3 py-2">
+
+        {% if detail.evaluasi.hambatan %}
+
+        <h6 class="fw-semibold mb-2">
+
+            🚧 Hambatan
+
+        </h6>
+
+        <p class="mb-0">
+
+            {{ detail.evaluasi.hambatan }}
+
+        </p>
+
+        {% endif %}
+
+        {% if detail.evaluasi.hambatan and detail.evaluasi.rekomendasi %}
+
+        <hr class="my-4">
+
+        {% endif %}
+
+        {% if detail.evaluasi.rekomendasi %}
+
+        <h6 class="fw-semibold mb-2">
+
+            💡 Rekomendasi
+
+        </h6>
+
+        <p class="mb-0">
+
+            {{ detail.evaluasi.rekomendasi }}
+
+        </p>
+
+        {% endif %}
+
+    </div>
+
+    {% endcall %}
+
+    {% endif %}
+
+    <!-- Tindak Lanjut -->
+
+    {% if detail.tindak_lanjut %}
+
+    {% call section("Tindak Lanjut") %}
+
+    <div class="px-3 py-2">
+
+        <div class="row mb-2">
+
+            <div class="col-md-3 text-muted">
+                Status
+            </div>
+
+            <div class="col-md-9">
+
+                <span class="badge {{ detail.tindak_lanjut.badge }}">
+                    {{ detail.tindak_lanjut.status }}
+                </span>
+
+            </div>
+
+        </div>
+
+        {% if detail.tindak_lanjut.tanggal %}
+
+        <div class="row mb-3">
+
+            <div class="col-md-3 text-muted">
+                Tanggal
+            </div>
+
+            <div class="col-md-9">
+                {{ detail.tindak_lanjut.tanggal or "-" }}
+            </div>
+
+        </div>
+
+        {% endif %}
+
+        {% if detail.tindak_lanjut.catatan %}
+        
+        <hr>
+
+        <div>
+
+            <h6 class="fw-semibold mb-2">
+                📝 Catatan
+            </h6>
+
+            <p class="mb-0">
+                {{ detail.tindak_lanjut.catatan }}
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    {% endcall %}
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+<script src="{{ url_for(
+    'static',
+    filename='js/charts.js'
+) }}"></script>
+
+<script src="{{ url_for(
+    'static',
+    filename='js/anggaran.js'
+) }}"></script>
+
+<script src="{{ url_for(
+    'static',
+    filename='js/kinerja.js'
+) }}"></script>
+
+<script src="{{ url_for(
+    'static',
+    filename='js/detail.js'
+) }}"></script>
+
+{% endblock %}
